@@ -1,36 +1,23 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { Providers } from '@/components/Providers';
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import type { Metadata } from 'next'
+import { Providers } from '@/components/Providers'
+import '@/app/globals.css'
 
 export const metadata: Metadata = {
-  title: "Sub Portal | Southern Cities Construction",
-  description: "Subcontractor portal for Southern Cities Construction projects",
-};
+  title: 'Sub Portal - Southern Cities Construction',
+  description: 'Subcontractor portal for Southern Cities Construction projects',
+  icons: {
+    icon: '/favicon.ico',
+  },
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        <Providers>{children}</Providers>
+    <html lang="en">
+      <body className="bg-[#f8f9fc] min-h-screen">
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
-  );
+  )
 }
