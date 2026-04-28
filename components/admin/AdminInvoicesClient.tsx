@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import { Header } from '@/components/ui/Header'
 import { Toast } from '@/components/ui/Toast'
@@ -34,12 +34,7 @@ export function AdminInvoicesClient() {
   const [payModal, setPayModal] = useState<{ id: string; date: string } | null>(null)
   const [processing, setProcessing] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (session?.user?.email !== ADMIN_EMAIL) return
-    loadData()
-  }, [session, filterStatus])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     try {
       const res = await fetch(`/api/admin/invoices?status=${filterStatus}`)
@@ -47,7 +42,15 @@ export function AdminInvoicesClient() {
       setInvoices(Array.isArray(data) ? data : [])
     } catch {}
     setLoading(false)
-  }
+  }, [filterStatus])
+
+  useEffect(() => {
+    if (session?.user?.email !== ADMIN_EMAIL) return
+    const timeoutId = window.setTimeout(() => {
+      void loadData()
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
+  }, [loadData, session])
 
   const updateInvoice = async (id: string, updates: Record<string, unknown>) => {
     setProcessing(id)

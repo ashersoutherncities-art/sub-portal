@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import { Header } from '@/components/ui/Header'
 import { Toast } from '@/components/ui/Toast'
@@ -26,14 +26,8 @@ export function AdminProjectsClient() {
   const [addForm, setAddForm] = useState<{ projectAddress: string; projectName: string; subEmail: string; subName: string; trade: string } | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [showAddProject, setShowAddProject] = useState(false)
-  const [newProjectAddress, setNewProjectAddress] = useState('')
 
-  useEffect(() => {
-    if (session?.user?.email !== ADMIN_EMAIL) return
-    loadData()
-  }, [session])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     try {
       const [assignRes, projectRes] = await Promise.all([
@@ -46,7 +40,15 @@ export function AdminProjectsClient() {
       setDrawProjects(Array.isArray(projectData) ? projectData : [])
     } catch {}
     setLoading(false)
-  }
+  }, [])
+
+  useEffect(() => {
+    if (session?.user?.email !== ADMIN_EMAIL) return
+    const timeoutId = window.setTimeout(() => {
+      void loadData()
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
+  }, [loadData, session])
 
   const addSub = async () => {
     if (!addForm) return

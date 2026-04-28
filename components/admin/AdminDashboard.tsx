@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import Link from 'next/link'
 import { Header } from '@/components/ui/Header'
@@ -19,12 +19,7 @@ export function AdminDashboard() {
   })
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    if (session?.user?.email !== ADMIN_EMAIL) return
-    loadStats()
-  }, [session])
-
-  const loadStats = async () => {
+  const loadStats = useCallback(async () => {
     setLoading(true)
     try {
       const [assignRes, taskRes, invRes] = await Promise.all([
@@ -53,7 +48,15 @@ export function AdminDashboard() {
       })
     } catch {}
     setLoading(false)
-  }
+  }, [])
+
+  useEffect(() => {
+    if (session?.user?.email !== ADMIN_EMAIL) return
+    const timeoutId = window.setTimeout(() => {
+      void loadStats()
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
+  }, [loadStats, session])
 
   if (status === 'loading') {
     return (

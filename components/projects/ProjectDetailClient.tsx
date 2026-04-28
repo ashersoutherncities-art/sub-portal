@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import Link from 'next/link'
 import { Header } from '@/components/ui/Header'
@@ -72,12 +72,7 @@ export function ProjectDetailClient({ assignmentId }: { assignmentId: string }) 
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
   const [completingTask, setCompletingTask] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!session?.user?.email) return
-    loadData()
-  }, [session, assignmentId])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     try {
       const [assignRes, taskRes, invRes] = await Promise.all([
@@ -97,7 +92,15 @@ export function ProjectDetailClient({ assignmentId }: { assignmentId: string }) 
       setInvoices(Array.isArray(invData) ? invData : [])
     } catch {}
     setLoading(false)
-  }
+  }, [assignmentId])
+
+  useEffect(() => {
+    if (!session?.user?.email) return
+    const timeoutId = window.setTimeout(() => {
+      void loadData()
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
+  }, [loadData, session])
 
   const markComplete = async (taskId: string) => {
     setCompletingTask(taskId)

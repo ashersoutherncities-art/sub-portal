@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import { Header } from '@/components/ui/Header'
 import { Toast } from '@/components/ui/Toast'
@@ -8,7 +8,6 @@ import { ClipboardList, Plus, CheckCircle2, XCircle, Filter } from 'lucide-react
 import type { SubAssignment, SubTask } from '@/lib/types'
 
 const ADMIN_EMAIL = 'dariuswalton906@gmail.com'
-const TRADES = ['Roofing', 'Electrical', 'Plumbing', 'Framing', 'HVAC', 'Drywall', 'Flooring', 'Painting', 'Masonry', 'Other']
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: 'bg-gray-100 text-gray-600',
@@ -55,12 +54,7 @@ export function AdminTasksClient() {
     permit_required: false,
   })
 
-  useEffect(() => {
-    if (session?.user?.email !== ADMIN_EMAIL) return
-    loadData()
-  }, [session])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     try {
       const [taskRes, assignRes] = await Promise.all([
@@ -73,7 +67,15 @@ export function AdminTasksClient() {
       setAssignments(Array.isArray(assignData) ? assignData.filter((a: SubAssignment) => a.status === 'active') : [])
     } catch {}
     setLoading(false)
-  }
+  }, [])
+
+  useEffect(() => {
+    if (session?.user?.email !== ADMIN_EMAIL) return
+    const timeoutId = window.setTimeout(() => {
+      void loadData()
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
+  }, [loadData, session])
 
   const createTask = async () => {
     if (!createForm.assignment_id || !createForm.title) return

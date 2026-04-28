@@ -5,10 +5,32 @@ import { useState } from 'react'
 
 export function LoginPage() {
   const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [credLoading, setCredLoading] = useState(false)
 
   const handleGoogle = async () => {
     setLoading(true)
     await signIn('google', { callbackUrl: '/dashboard' })
+  }
+
+  const handleCredentials = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setCredLoading(true)
+    setError('')
+    const res = await signIn('credentials', {
+      email,
+      password,
+      callbackUrl: '/dashboard',
+      redirect: false,
+    })
+    if (res?.error) {
+      setError('Invalid email or password.')
+      setCredLoading(false)
+    } else if (res?.url) {
+      window.location.href = res.url
+    }
   }
 
   return (
@@ -82,12 +104,44 @@ export function LoginPage() {
               {loading ? 'Signing in...' : 'Sign in with Google'}
             </button>
 
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200" /></div>
+              <div className="relative flex justify-center text-xs"><span className="bg-white px-3 text-gray-400">or sign in with email</span></div>
+            </div>
+
+            <form onSubmit={handleCredentials} className="space-y-3">
+              <input
+                type="email"
+                placeholder="Email address"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-[#132452] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#fa8c41]/30 focus:border-[#fa8c41]"
+              />
+              <input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-[#132452] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#fa8c41]/30 focus:border-[#fa8c41]"
+              />
+              {error && <p className="text-red-500 text-xs">{error}</p>}
+              <button
+                type="submit"
+                disabled={credLoading}
+                className="w-full py-3 bg-[#132452] text-white rounded-xl font-semibold hover:bg-[#1a2f63] transition disabled:opacity-50"
+              >
+                {credLoading ? 'Signing in...' : 'Sign In'}
+              </button>
+            </form>
+
             <div className="mt-6 p-4 bg-[#132452]/5 rounded-xl">
               <p className="text-xs text-[#132452]/70 text-center">
-                Access restricted to authorized subcontractors. If you have issues signing in, contact{' '}
+                Access restricted to authorized subcontractors. Contact{' '}
                 <a href="mailto:asher@developthesouth.com" className="text-[#fa8c41] hover:underline">
                   asher@developthesouth.com
-                </a>
+                </a>{' '}for access.
               </p>
             </div>
           </div>

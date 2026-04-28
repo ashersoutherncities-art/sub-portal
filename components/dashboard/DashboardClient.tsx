@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import Link from 'next/link'
 import { Header } from '@/components/ui/Header'
@@ -17,12 +17,7 @@ export function DashboardClient() {
   const [assignments, setAssignments] = useState<AssignmentWithProgress[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    if (!session?.user?.email) return
-    loadData()
-  }, [session])
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true)
     try {
       const [assignRes, taskRes] = await Promise.all([
@@ -44,7 +39,15 @@ export function DashboardClient() {
       setAssignments(enriched)
     } catch {}
     setLoading(false)
-  }
+  }, [])
+
+  useEffect(() => {
+    if (!session?.user?.email) return
+    const timeoutId = window.setTimeout(() => {
+      void loadData()
+    }, 0)
+    return () => window.clearTimeout(timeoutId)
+  }, [loadData, session])
 
   if (status === 'loading') {
     return (
