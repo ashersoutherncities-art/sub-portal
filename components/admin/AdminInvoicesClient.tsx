@@ -7,7 +7,7 @@ import { Toast } from '@/components/ui/Toast'
 import { DollarSign, CheckCircle2, XCircle, Filter } from 'lucide-react'
 import type { SubInvoice } from '@/lib/types'
 
-const ADMIN_EMAIL = 'dariuswalton906@gmail.com'
+import { ADMIN_EMAIL } from '@/lib/constants'
 
 type InvoiceWithMeta = SubInvoice & {
   sub_assignments?: {

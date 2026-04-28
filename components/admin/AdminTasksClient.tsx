@@ -7,7 +7,7 @@ import { Toast } from '@/components/ui/Toast'
 import { ClipboardList, Plus, CheckCircle2, XCircle, Filter } from 'lucide-react'
 import type { SubAssignment, SubTask } from '@/lib/types'
 
-const ADMIN_EMAIL = 'dariuswalton906@gmail.com'
+import { ADMIN_EMAIL } from '@/lib/constants'
 
 const PRIORITY_COLORS: Record<string, string> = {
   low: 'bg-gray-100 text-gray-600',

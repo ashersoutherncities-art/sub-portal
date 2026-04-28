@@ -7,7 +7,7 @@ import { Header } from '@/components/ui/Header'
 import { Users, ClipboardList, DollarSign, Building2, ArrowRight } from 'lucide-react'
 import type { SubAssignment, SubTask, SubInvoice } from '@/lib/types'
 
-const ADMIN_EMAIL = 'dariuswalton906@gmail.com'
+import { ADMIN_EMAIL } from '@/lib/constants'
 
 export function AdminDashboard() {
   const { data: session, status } = useSession()

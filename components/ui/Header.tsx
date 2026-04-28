@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogOut, LayoutDashboard, Settings, Building2 } from 'lucide-react'
 
-const ADMIN_EMAIL = 'dariuswalton906@gmail.com'
+import { ADMIN_EMAIL } from '@/lib/constants'
 
 export function Header() {
   const { data: session } = useSession()

@@ -50,3 +50,16 @@ export interface DrawProject {
   borrower_name?: string | null
   status?: string | null
 }
+
+export interface ActivityLogEntry {
+  id: string
+  assignment_id: string | null
+  entity_type: 'assignment' | 'task' | 'invoice'
+  entity_id: string
+  action: string
+  actor_role: 'admin' | 'subcontractor' | 'system'
+  actor_email: string | null
+  actor_name: string | null
+  metadata: Record<string, unknown>
+  created_at: string
+}

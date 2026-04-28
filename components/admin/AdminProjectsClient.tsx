@@ -7,7 +7,7 @@ import { Toast } from '@/components/ui/Toast'
 import { Building2, Plus, Trash2, ChevronDown, ChevronUp, UserPlus } from 'lucide-react'
 import type { SubAssignment, DrawProject } from '@/lib/types'
 
-const ADMIN_EMAIL = 'dariuswalton906@gmail.com'
+import { ADMIN_EMAIL } from '@/lib/constants'
 const TRADES = ['Roofing', 'Electrical', 'Plumbing', 'Framing', 'HVAC', 'Drywall', 'Flooring', 'Painting', 'Masonry', 'Other']
 
 interface GroupedProject {
