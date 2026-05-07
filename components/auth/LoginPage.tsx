@@ -5,37 +5,14 @@ import { useState } from 'react'
 
 export function LoginPage() {
   const [loading, setLoading] = useState(false)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const [credLoading, setCredLoading] = useState(false)
 
   const handleGoogle = async () => {
     setLoading(true)
     await signIn('google', { callbackUrl: '/dashboard' })
   }
 
-  const handleCredentials = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setCredLoading(true)
-    setError('')
-    const res = await signIn('credentials', {
-      email,
-      password,
-      callbackUrl: '/dashboard',
-      redirect: false,
-    })
-    if (res?.error) {
-      setError('Invalid email or password.')
-      setCredLoading(false)
-    } else if (res?.url) {
-      window.location.href = res.url
-    }
-  }
-
   return (
     <div className="min-h-screen flex flex-col lg:flex-row">
-      {/* Left Panel */}
       <div className="lg:w-1/2 bg-[#132452] flex flex-col justify-center px-8 lg:px-16 py-12">
         <div className="mb-10">
           <div className="flex items-center gap-3">
@@ -68,7 +45,6 @@ export function LoginPage() {
         </div>
       </div>
 
-      {/* Right Panel */}
       <div className="lg:w-1/2 flex items-center justify-center bg-gray-50 px-8 py-12">
         <div className="w-full max-w-md">
           <div className="bg-white rounded-2xl shadow-xl p-8">
@@ -83,8 +59,8 @@ export function LoginPage() {
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-[#132452] mb-1">Welcome back</h2>
-            <p className="text-gray-500 mb-8 text-sm">Sign in with your Google account to access your projects</p>
+            <h2 className="text-2xl font-bold text-[#132452] mb-1">Welcome</h2>
+            <p className="text-gray-500 mb-8 text-sm">Sign in with your authorized Google account to access your projects.</p>
 
             <button
               onClick={handleGoogle}
@@ -101,47 +77,16 @@ export function LoginPage() {
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                 </svg>
               )}
-              {loading ? 'Signing in...' : 'Sign in with Google'}
+              {loading ? 'Redirecting...' : 'Continue with Google'}
             </button>
-
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200" /></div>
-              <div className="relative flex justify-center text-xs"><span className="bg-white px-3 text-gray-400">or sign in with email</span></div>
-            </div>
-
-            <form onSubmit={handleCredentials} className="space-y-3">
-              <input
-                type="email"
-                placeholder="Email address"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-[#132452] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#fa8c41]/30 focus:border-[#fa8c41]"
-              />
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-[#132452] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#fa8c41]/30 focus:border-[#fa8c41]"
-              />
-              {error && <p className="text-red-500 text-xs">{error}</p>}
-              <button
-                type="submit"
-                disabled={credLoading}
-                className="w-full py-3 bg-[#132452] text-white rounded-xl font-semibold hover:bg-[#1a2f63] transition disabled:opacity-50"
-              >
-                {credLoading ? 'Signing in...' : 'Sign In'}
-              </button>
-            </form>
 
             <div className="mt-6 p-4 bg-[#132452]/5 rounded-xl">
               <p className="text-xs text-[#132452]/70 text-center">
-                Access restricted to authorized subcontractors. Contact{' '}
+                Public landing page, contractor access still stays limited to approved Google accounts. Contact{' '}
                 <a href="mailto:asher@developthesouth.com" className="text-[#fa8c41] hover:underline">
                   asher@developthesouth.com
-                </a>{' '}for access.
+                </a>{' '}
+                if you need access added.
               </p>
             </div>
           </div>
