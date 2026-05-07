@@ -1,14 +1,12 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useSession, signIn } from 'next-auth/react'
 import Link from 'next/link'
 import { Header } from '@/components/ui/Header'
 import { Toast } from '@/components/ui/Toast'
-import { InvoiceModal } from '@/components/projects/InvoiceModal'
 import {
   ChevronLeft, MapPin, Wrench, Calendar, AlertTriangle,
-  CheckCircle2, Clock, ArrowUpRight, FileText, Plus, Shield, History
+  CheckCircle2, Clock, ArrowUpRight, FileText, Shield, History
 } from 'lucide-react'
 import type { ActivityLogEntry, SubAssignment, SubTask, SubInvoice } from '@/lib/types'
 
@@ -67,15 +65,12 @@ function formatActivity(entry: ActivityLogEntry) {
 }
 
 export function ProjectDetailClient({ assignmentId }: { assignmentId: string }) {
-  const { data: session, status } = useSession()
   const [assignment, setAssignment] = useState<SubAssignment | null>(null)
   const [tasks, setTasks] = useState<SubTask[]>([])
   const [invoices, setInvoices] = useState<SubInvoice[]>([])
   const [history, setHistory] = useState<ActivityLogEntry[]>([])
   const [loading, setLoading] = useState(true)
-  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false)
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
-  const [completingTask, setCompletingTask] = useState<string | null>(null)
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -104,36 +99,13 @@ export function ProjectDetailClient({ assignmentId }: { assignmentId: string }) 
   }, [assignmentId])
 
   useEffect(() => {
-    if (!session?.user?.email) return
     const timeoutId = window.setTimeout(() => {
       void loadData()
     }, 0)
     return () => window.clearTimeout(timeoutId)
-  }, [loadData, session])
+  }, [loadData])
 
-  const markComplete = async (taskId: string) => {
-    setCompletingTask(taskId)
-    try {
-      const res = await fetch(`/api/tasks/${taskId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: 'completed' }),
-      })
-      if (res.ok) {
-        setTasks(prev => prev.map(t => t.id === taskId ? { ...t, status: 'completed', completed_at: new Date().toISOString() } : t))
-        setToast({ message: 'Task marked complete! Awaiting admin review.', type: 'success' })
-        loadData()
-      } else {
-        const data = await res.json().catch(() => null)
-        setToast({ message: data?.error || 'Failed to update task', type: 'error' })
-      }
-    } catch {
-      setToast({ message: 'Failed to update task', type: 'error' })
-    }
-    setCompletingTask(null)
-  }
-
-  if (status === 'loading' || loading) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-[#f8f9fc]">
         <Header />
@@ -145,14 +117,6 @@ export function ProjectDetailClient({ assignmentId }: { assignmentId: string }) 
             <div className="h-48 bg-gray-100 rounded-2xl" />
           </div>
         </main>
-      </div>
-    )
-  }
-
-  if (!session) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <button onClick={() => signIn()} className="bg-[#fa8c41] text-white px-6 py-3 rounded-xl">Sign In</button>
       </div>
     )
   }
@@ -252,10 +216,9 @@ export function ProjectDetailClient({ assignmentId }: { assignmentId: string }) 
                         )}
                       </div>
                       {canComplete && (
-                        <button onClick={() => markComplete(task.id)} disabled={completingTask === task.id} className="flex-shrink-0 flex items-center gap-1.5 bg-[#132452] hover:bg-[#0e1a3d] text-white text-sm font-semibold px-4 py-2 rounded-xl transition disabled:opacity-50">
-                          {completingTask === task.id ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                          Mark Complete
-                        </button>
+                        <div className="flex-shrink-0 rounded-xl bg-white/70 px-4 py-2 text-sm font-medium text-[#132452]/60">
+                          Review mode, editing disabled
+                        </div>
                       )}
                       {task.status === 'approved' && <CheckCircle2 className="w-6 h-6 text-green-500 flex-shrink-0" />}
                     </div>
@@ -269,10 +232,9 @@ export function ProjectDetailClient({ assignmentId }: { assignmentId: string }) 
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-[#132452]">Invoices</h2>
-            <button onClick={() => setInvoiceModalOpen(true)} className="flex items-center gap-2 bg-[#fa8c41] hover:bg-orange-500 text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
-              <Plus className="w-4 h-4" />
-              Submit Invoice
-            </button>
+            <div className="rounded-xl bg-white px-4 py-2 text-sm font-medium text-[#132452]/60 border border-gray-100">
+              Review mode, invoice submission disabled
+            </div>
           </div>
 
           {invoices.length === 0 ? (
@@ -338,17 +300,6 @@ export function ProjectDetailClient({ assignmentId }: { assignmentId: string }) 
           )}
         </div>
       </main>
-
-      <InvoiceModal
-        isOpen={invoiceModalOpen}
-        assignmentId={assignmentId}
-        onClose={() => setInvoiceModalOpen(false)}
-        onSuccess={() => {
-          setInvoiceModalOpen(false)
-          setToast({ message: 'Invoice submitted successfully!', type: 'success' })
-          loadData()
-        }}
-      />
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </div>

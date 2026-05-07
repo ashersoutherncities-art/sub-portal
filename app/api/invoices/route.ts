@@ -6,11 +6,6 @@ import { insertAuditLog } from '@/lib/audit'
 import { validateInvoiceCreateInput, ValidationError } from '@/lib/validation'
 
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions)
-  if (!session?.user?.email) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
   const { searchParams } = new URL(req.url)
   const assignmentId = searchParams.get('assignment_id')
 
@@ -19,7 +14,6 @@ export async function GET(req: NextRequest) {
   let query = supabase
     .from('sub_invoices')
     .select('*')
-    .eq('sub_email', session.user.email.toLowerCase())
     .order('created_at', { ascending: false })
 
   if (assignmentId) {

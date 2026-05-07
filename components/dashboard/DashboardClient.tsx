@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useSession, signIn } from 'next-auth/react'
 import Link from 'next/link'
 import { Header } from '@/components/ui/Header'
 import { MapPin, Wrench, ChevronRight, CheckCircle2, Clock, AlertCircle } from 'lucide-react'
@@ -13,7 +12,6 @@ interface AssignmentWithProgress extends SubAssignment {
 }
 
 export function DashboardClient() {
-  const { data: session, status } = useSession()
   const [assignments, setAssignments] = useState<AssignmentWithProgress[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -42,37 +40,11 @@ export function DashboardClient() {
   }, [])
 
   useEffect(() => {
-    if (!session?.user?.email) return
     const timeoutId = window.setTimeout(() => {
       void loadData()
     }, 0)
     return () => window.clearTimeout(timeoutId)
-  }, [loadData, session])
-
-  if (status === 'loading') {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#f8f9fc]">
-        <div className="w-10 h-10 border-4 border-[#fa8c41]/30 border-t-[#fa8c41] rounded-full animate-spin" />
-      </div>
-    )
-  }
-
-  if (!session) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[#f8f9fc]">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-[#132452] mb-4">Access Restricted</h2>
-          <p className="text-gray-500 mb-6">Please sign in to view your projects</p>
-          <button
-            onClick={() => signIn(undefined, { callbackUrl: '/dashboard' })}
-            className="bg-[#fa8c41] text-white px-6 py-3 rounded-xl font-semibold hover:bg-orange-500 transition"
-          >
-            Sign In
-          </button>
-        </div>
-      </div>
-    )
-  }
+  }, [loadData])
 
   return (
     <div className="min-h-screen bg-[#f8f9fc]">
@@ -80,10 +52,8 @@ export function DashboardClient() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[#132452]">
-            Welcome back, {session.user?.name?.split(' ')[0] || 'there'} 👋
-          </h1>
-          <p className="text-[#132452]/50 mt-1">Here are your active project assignments</p>
+          <h1 className="text-3xl font-bold text-[#132452]">Portal preview</h1>
+          <p className="text-[#132452]/50 mt-1">Temporary public review mode showing active project assignments</p>
         </div>
 
         {loading ? (
