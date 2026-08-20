@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { after } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { getSupabaseAdmin } from '@/lib/supabase'
@@ -57,21 +58,23 @@ export async function POST(req: NextRequest) {
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-    await insertAuditLog({
-      actorEmail: session!.user!.email,
-      actorName: session!.user!.name,
-      actorRole: 'admin',
-      entityType: 'task',
-      entityId: data.id,
-      assignmentId: data.assignment_id,
-      action: 'task_created',
-      metadata: {
-        title: data.title,
-        priority: data.priority,
-        due_date: data.due_date,
-        permit_required: data.permit_required,
-      },
-    })
+    after(
+      insertAuditLog({
+        actorEmail: session!.user!.email,
+        actorName: session!.user!.name,
+        actorRole: 'admin',
+        entityType: 'task',
+        entityId: data.id,
+        assignmentId: data.assignment_id,
+        action: 'task_created',
+        metadata: {
+          title: data.title,
+          priority: data.priority,
+          due_date: data.due_date,
+          permit_required: data.permit_required,
+        },
+      }).catch((err) => console.error('audit log failed', err))
+    )
 
     return NextResponse.json(data)
   } catch (error) {
